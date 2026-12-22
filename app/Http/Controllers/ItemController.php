@@ -10,7 +10,7 @@ class ItemController extends Controller
 {
     public function index(): JsonResponse
     {
-        return response()->json(Item::all(), 200);
+        return response()->json(['data' => Item::all()], 200);
     }
 
     public function store(Request $request): JsonResponse
@@ -18,12 +18,12 @@ class ItemController extends Controller
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'price' => ['required', 'numeric', 'min:0'],
-            'stock' => ['required', 'integer', 'min:0'],
+            'stock' => ['sometimes', 'integer', 'min:0'],
         ]);
 
         $item = Item::create($validated);
 
-        return response()->json($item, 201);
+        return response()->json($item->fresh(), 201);
     }
 
     public function show(string $id): JsonResponse
@@ -37,13 +37,12 @@ class ItemController extends Controller
     {
         $item = Item::findOrFail($id);
 
-        $isPartial = $request->isMethod('patch');
-        $rulePresence = $isPartial ? 'sometimes' : 'required';
+        $rulePresence = $request->isMethod('patch') ? 'sometimes' : 'required';
 
         $validated = $request->validate([
             'name' => [$rulePresence, 'string', 'max:255'],
             'price' => [$rulePresence, 'numeric', 'min:0'],
-            'stock' => [$rulePresence, 'integer', 'min:0'],
+            'stock' => ['sometimes', 'integer', 'min:0'],
         ]);
 
         $item->update($validated);
