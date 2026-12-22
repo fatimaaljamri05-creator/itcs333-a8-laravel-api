@@ -11,4 +11,9 @@ class Item extends Model
         'price',
         'stock',
     ];
+
+    protected $casts = [
+        'price' => 'float',
+        'stock' => 'integer',
+    ];
 }
