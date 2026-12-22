@@ -28,20 +28,18 @@ class ItemController extends Controller
 
     public function show(string $id): JsonResponse
     {
-        $item = Item::findOrFail($id);
-
-        return response()->json($item, 200);
+        return response()->json(Item::findOrFail($id), 200);
     }
 
     public function update(Request $request, string $id): JsonResponse
     {
         $item = Item::findOrFail($id);
 
-        $rulePresence = $request->isMethod('patch') ? 'sometimes' : 'required';
+        $presence = $request->isMethod('patch') ? 'sometimes' : 'required';
 
         $validated = $request->validate([
-            'name' => [$rulePresence, 'string', 'max:255'],
-            'price' => [$rulePresence, 'numeric', 'min:0'],
+            'name' => [$presence, 'string', 'max:255'],
+            'price' => [$presence, 'numeric', 'min:0'],
             'stock' => ['sometimes', 'integer', 'min:0'],
         ]);
 
@@ -52,8 +50,7 @@ class ItemController extends Controller
 
     public function destroy(string $id): JsonResponse
     {
-        $item = Item::findOrFail($id);
-        $item->delete();
+        Item::findOrFail($id)->delete();
 
         return response()->json(['message' => 'Item deleted'], 200);
     }
